@@ -1,0 +1,1854 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS Multi-Cabang - Integrated Cloud & Mekari Jurnal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        font-family: "Inter", sans-serif;
+      }
+      .sidebar-link {
+        transition: all 0.2s ease;
+      }
+      .sidebar-link:hover,
+      .sidebar-link.active {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      }
+      .pulse-dot {
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+      .slide-in {
+        animation: slideIn 0.3s ease;
+      }
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      .fade-in {
+        animation: fadeIn 0.3s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .modal-overlay {
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+      }
+      .offline-badge {
+        animation: blink 1.5s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          background: #ef4444;
+        }
+        50% {
+          background: #dc2626;
+        }
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+      .receipt {
+        font-family: "Courier New", monospace;
+      }
+      .table-row:hover {
+        background: #f8fafc;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+    <!-- Login Screen -->
+    <div
+      id="loginScreen"
+      class="min-h-screen flex items-center justify-center gradient-bg"
+    >
+      <div
+        class="w-full max-w-md p-8 glass-card rounded-2xl shadow-2xl slide-in"
+      >
+        <div class="text-center mb-8">
+          <div
+            class="w-16 h-16 bg-blue-600 rounded-xl mx-auto flex items-center justify-center mb-4"
+          >
+            <svg
+              class="w-8 h-8 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+              ></path>
+            </svg>
+          </div>
+          <h1 class="text-2xl font-bold text-gray-900">POS Multi-Cabang</h1>
+          <p class="text-gray-500 mt-1">Integrated Cloud & Mekari Jurnal</p>
+        </div>
+        <div id="loginStep1">
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Email</label
+              >
+              <input
+                type="email"
+                id="loginEmail"
+                value="admin@pos.co.id"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Password</label
+              >
+              <input
+                type="password"
+                id="loginPassword"
+                value="password123"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1"
+                >Role</label
+              >
+              <select
+                id="loginRole"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+              >
+                <option value="cashier">Kasir</option>
+                <option value="admin">Admin</option>
+                <option value="owner">Owner</option>
+              </select>
+            </div>
+            <button
+              onclick="sendOTP()"
+              class="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
+            >
+              Login
+            </button>
+          </div>
+        </div>
+        <div id="loginStep2" class="hidden">
+          <div class="text-center mb-6">
+            <div
+              class="w-14 h-14 bg-green-100 rounded-full mx-auto flex items-center justify-center mb-3"
+            >
+              <svg
+                class="w-7 h-7 text-green-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                ></path>
+              </svg>
+            </div>
+            <h2 class="text-lg font-semibold text-gray-900">Verifikasi OTP</h2>
+            <p class="text-sm text-gray-500">
+              Kode OTP telah dikirim ke email Anda
+            </p>
+          </div>
+          <div class="flex gap-2 justify-center mb-6">
+            <input
+              type="text"
+              maxlength="1"
+              class="otp-input w-14 h-14 text-center text-2xl font-bold border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+              oninput="moveToNext(this)"
+            />
+            <input
+              type="text"
+              maxlength="1"
+              class="otp-input w-14 h-14 text-center text-2xl font-bold border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+              oninput="moveToNext(this)"
+            />
+            <input
+              type="text"
+              maxlength="1"
+              class="otp-input w-14 h-14 text-center text-2xl font-bold border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+              oninput="moveToNext(this)"
+            />
+            <input
+              type="text"
+              maxlength="1"
+              class="otp-input w-14 h-14 text-center text-2xl font-bold border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+              oninput="moveToNext(this)"
+            />
+            <input
+              type="text"
+              maxlength="1"
+              class="otp-input w-14 h-14 text-center text-2xl font-bold border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+              oninput="moveToNext(this)"
+            />
+            <input
+              type="text"
+              maxlength="1"
+              class="otp-input w-14 h-14 text-center text-2xl font-bold border-2 border-gray-300 rounded-lg focus:border-blue-500 outline-none"
+              oninput="moveToNext(this)"
+            />
+          </div>
+          <button
+            onclick="verifyOTP()"
+            class="w-full py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium"
+          >
+            Verifikasi OTP
+          </button>
+          <p class="text-center text-sm text-gray-500 mt-4">
+            Demo: masukkan 123456
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden flex h-screen">
+      <!-- Sidebar -->
+      <aside class="w-64 gradient-bg text-white flex flex-col">
+        <div class="p-6 border-b border-white/10">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center"
+            >
+              <svg
+                class="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                ></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="font-bold text-lg">POS Cloud</h1>
+              <p class="text-xs text-blue-200">Frozen Food</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connection Status -->
+        <div class="px-4 py-3 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <span
+              id="statusDot"
+              class="w-3 h-3 rounded-full bg-green-400 pulse-dot"
+            ></span>
+            <span id="statusText" class="text-sm font-medium text-green-300"
+              >Online</span
+            >
+            <button
+              onclick="toggleConnection()"
+              class="ml-auto text-xs bg-white/20 px-2 py-1 rounded hover:bg-white/30 transition"
+            >
+              Toggle
+            </button>
+          </div>
+          <div
+            id="syncQueueBadge"
+            class="hidden mt-2 bg-yellow-500/20 rounded-lg px-3 py-2"
+          >
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-yellow-200">Antrian Sinkronisasi</span>
+              <span id="queueCount" class="font-bold text-yellow-300">0</span>
+            </div>
+            <div class="w-full bg-yellow-500/30 rounded-full h-1.5 mt-1">
+              <div
+                id="syncProgress"
+                class="bg-yellow-400 h-1.5 rounded-full transition-all"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="flex-1 py-4 space-y-1 px-3 overflow-y-auto">
+          <button
+            onclick="switchPage('dashboard')"
+            class="sidebar-link active w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium"
+            data-page="dashboard"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+              ></path>
+            </svg>
+            Dashboard
+          </button>
+          <button
+            onclick="switchPage('pos')"
+            class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium"
+            data-page="pos"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+              ></path>
+            </svg>
+            Transaksi POS
+          </button>
+          <button
+            onclick="switchPage('master')"
+            class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium"
+            data-page="master"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+              ></path>
+            </svg>
+            Master Data
+          </button>
+          <button
+            onclick="switchPage('sync')"
+            class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium"
+            data-page="sync"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              ></path>
+            </svg>
+            Auto-Sync
+            <span
+              id="navSyncBadge"
+              class="hidden ml-auto bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full"
+              >0</span
+            >
+          </button>
+          <button
+            onclick="switchPage('jurnal')"
+            class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium"
+            data-page="jurnal"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              ></path>
+            </svg>
+            Mekari Jurnal
+          </button>
+          <button
+            onclick="switchPage('reports')"
+            class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium"
+            data-page="reports"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              ></path>
+            </svg>
+            Laporan
+          </button>
+        </nav>
+
+        <div class="p-4 border-t border-white/10">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-sm font-bold"
+              id="userAvatar"
+            >
+              A
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium truncate" id="userName">Admin</p>
+              <p class="text-xs text-blue-200" id="userRole">Administrator</p>
+            </div>
+            <button
+              onclick="logout()"
+              class="text-white/60 hover:text-white transition"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 overflow-y-auto">
+        <!-- Header -->
+        <header
+          class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10"
+        >
+          <div>
+            <h2 id="pageTitle" class="text-xl font-bold text-gray-900">
+              Dashboard
+            </h2>
+            <p id="pageSubtitle" class="text-sm text-gray-500">
+              Ringkasan penjualan real-time
+            </p>
+          </div>
+          <div class="flex items-center gap-4">
+            <select
+              id="branchFilter"
+              onchange="filterByBranch()"
+              class="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+            >
+              <option value="all">Semua Cabang</option>
+              <option value="A">Cabang A - Jakarta</option>
+              <option value="B">Cabang B - Bandung</option>
+            </select>
+            <div class="text-right">
+              <p class="text-sm font-medium text-gray-900" id="currentDate"></p>
+              <p class="text-xs text-gray-500" id="currentTime"></p>
+            </div>
+          </div>
+        </header>
+
+        <div class="p-6">
+          <!-- Dashboard Page -->
+          <div id="page-dashboard" class="page-content fade-in">
+            <!-- KPI Cards -->
+            <div
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6"
+            >
+              <div
+                class="bg-white rounded-xl p-6 shadow-sm card-hover border border-gray-100"
+              >
+                <div class="flex items-center justify-between mb-4">
+                  <div
+                    class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center"
+                  >
+                    <svg
+                      class="w-6 h-6 text-blue-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      ></path>
+                    </svg>
+                  </div>
+                  <span
+                    class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full"
+                    >+12.5%</span
+                  >
+                </div>
+                <p class="text-sm text-gray-500">Penjualan Hari Ini</p>
+                <p class="text-2xl font-bold text-gray-900" id="kpiSales">
+                  Rp 5.850.000
+                </p>
+              </div>
+              <div
+                class="bg-white rounded-xl p-6 shadow-sm card-hover border border-gray-100"
+              >
+                <div class="flex items-center justify-between mb-4">
+                  <div
+                    class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center"
+                  >
+                    <svg
+                      class="w-6 h-6 text-green-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      ></path>
+                    </svg>
+                  </div>
+                  <span
+                    class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full"
+                    >+8</span
+                  >
+                </div>
+                <p class="text-sm text-gray-500">Total Transaksi</p>
+                <p
+                  class="text-2xl font-bold text-gray-900"
+                  id="kpiTransactions"
+                >
+                  52
+                </p>
+              </div>
+              <div
+                class="bg-white rounded-xl p-6 shadow-sm card-hover border border-gray-100"
+              >
+                <div class="flex items-center justify-between mb-4">
+                  <div
+                    class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center"
+                  >
+                    <svg
+                      class="w-6 h-6 text-purple-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                      ></path>
+                    </svg>
+                  </div>
+                  <span
+                    class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full"
+                    >28.4%</span
+                  >
+                </div>
+                <p class="text-sm text-gray-500">Laba Kotor</p>
+                <p class="text-2xl font-bold text-gray-900" id="kpiProfit">
+                  Rp 1.660.000
+                </p>
+              </div>
+              <div
+                class="bg-white rounded-xl p-6 shadow-sm card-hover border border-gray-100"
+              >
+                <div class="flex items-center justify-between mb-4">
+                  <div
+                    class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center"
+                  >
+                    <svg
+                      class="w-6 h-6 text-orange-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                      ></path>
+                    </svg>
+                  </div>
+                  <span
+                    class="text-xs font-medium text-orange-600 bg-orange-100 px-2 py-1 rounded-full"
+                    >Sync</span
+                  >
+                </div>
+                <p class="text-sm text-gray-500">Jurnal Mekari</p>
+                <p class="text-2xl font-bold text-gray-900">Terkirim</p>
+              </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <div
+                class="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
+              >
+                <h3 class="font-semibold text-gray-900 mb-4">
+                  Penjualan 7 Hari Terakhir
+                </h3>
+                <canvas id="salesChart" height="250"></canvas>
+              </div>
+              <div
+                class="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
+              >
+                <h3 class="font-semibold text-gray-900 mb-4">
+                  Perbandingan Cabang
+                </h3>
+                <canvas id="branchChart" height="250"></canvas>
+              </div>
+            </div>
+
+            <!-- Branch Performance -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div
+                class="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
+              >
+                <h3 class="font-semibold text-gray-900 mb-4">
+                  Performa Cabang A - Jakarta
+                </h3>
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600"
+                      >Transaksi Hari Ini</span
+                    >
+                    <span class="font-semibold text-gray-900">32</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600">Pendapatan</span>
+                    <span class="font-semibold text-gray-900"
+                      >Rp 3.510.000</span
+                    >
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600"
+                      >Rata-rata per Transaksi</span
+                    >
+                    <span class="font-semibold text-gray-900">Rp 109.687</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600"
+                      >Metode Pembayaran Terbanyak</span
+                    >
+                    <span class="font-semibold text-gray-900">QRIS</span>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
+              >
+                <h3 class="font-semibold text-gray-900 mb-4">
+                  Performa Cabang B - Bandung
+                </h3>
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600"
+                      >Transaksi Hari Ini</span
+                    >
+                    <span class="font-semibold text-gray-900">20</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600">Pendapatan</span>
+                    <span class="font-semibold text-gray-900"
+                      >Rp 2.340.000</span
+                    >
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600"
+                      >Rata-rata per Transaksi</span
+                    >
+                    <span class="font-semibold text-gray-900">Rp 117.000</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600"
+                      >Metode Pembayaran Terbanyak</span
+                    >
+                    <span class="font-semibold text-gray-900">Tunai</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- POS Transaction Page -->
+          <div id="page-pos" class="page-content hidden fade-in">
+            <div class="flex gap-6 h-[calc(100vh-180px)]">
+              <!-- Product Selection -->
+              <div class="flex-1 flex flex-col">
+                <!-- Search & Barcode -->
+                <div
+                  class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4"
+                >
+                  <div class="flex gap-3">
+                    <div class="flex-1 relative">
+                      <input
+                        type="text"
+                        id="barcodeInput"
+                        placeholder="Scan barcode atau cari produk..."
+                        class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                        onkeydown="if (event.key === 'Enter') searchProduct();"
+                      />
+                      <svg
+                        class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                        ></path>
+                      </svg>
+                    </div>
+                    <button
+                      onclick="searchProduct()"
+                      class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
+                    >
+                      Cari
+                    </button>
+                    <button
+                      onclick="clearCart()"
+                      class="px-4 py-3 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition"
+                    >
+                      <svg
+                        class="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        ></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="flex-1 overflow-y-auto">
+                  <div class="flex gap-2 mb-4">
+                    <button
+                      onclick="filterCategory('all')"
+                      class="cat-filter px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium"
+                      data-cat="all"
+                    >
+                      Semua
+                    </button>
+                    <button
+                      onclick="filterCategory('nugget')"
+                      class="cat-filter px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200"
+                      data-cat="nugget"
+                    >
+                      Nugget
+                    </button>
+                    <button
+                      onclick="filterCategory('sosis')"
+                      class="cat-filter px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200"
+                      data-cat="sosis"
+                    >
+                      Sosis
+                    </button>
+                    <button
+                      onclick="filterCategory('tempura')"
+                      class="cat-filter px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200"
+                      data-cat="tempura"
+                    >
+                      Tempura
+                    </button>
+                    <button
+                      onclick="filterCategory('daging')"
+                      class="cat-filter px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200"
+                      data-cat="daging"
+                    >
+                      Daging
+                    </button>
+                    <button
+                      onclick="filterCategory('kentang')"
+                      class="cat-filter px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200"
+                      data-cat="kentang"
+                    >
+                      Kentang
+                    </button>
+                  </div>
+                  <div
+                    id="productGrid"
+                    class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Cart -->
+              <div
+                class="w-96 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col"
+              >
+                <div class="p-4 border-b border-gray-200">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-gray-900">
+                      Keranjang Belanja
+                    </h3>
+                    <span
+                      id="cartCount"
+                      class="bg-blue-100 text-blue-600 text-xs font-bold px-2 py-1 rounded-full"
+                      >0 item</span
+                    >
+                  </div>
+                </div>
+                <div
+                  id="cartItems"
+                  class="flex-1 overflow-y-auto p-4 space-y-3"
+                >
+                  <div class="text-center py-8 text-gray-400">
+                    <svg
+                      class="w-12 h-12 mx-auto mb-2 opacity-50"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                      ></path>
+                    </svg>
+                    <p class="text-sm">Keranjang kosong</p>
+                  </div>
+                </div>
+                <div class="p-4 border-t border-gray-200 space-y-3">
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Subtotal</span>
+                    <span class="font-medium" id="cartSubtotal">Rp 0</span>
+                  </div>
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">PPN (11%)</span>
+                    <span class="font-medium" id="cartTax">Rp 0</span>
+                  </div>
+                  <div
+                    class="flex justify-between text-lg font-bold border-t border-gray-200 pt-3"
+                  >
+                    <span>Total</span>
+                    <span class="text-blue-600" id="cartTotal">Rp 0</span>
+                  </div>
+                  <button
+                    onclick="showCheckout()"
+                    id="checkoutBtn"
+                    class="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled
+                  >
+                    Checkout
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Master Data Page -->
+          <div id="page-master" class="page-content hidden fade-in">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+              <div
+                class="p-6 border-b border-gray-200 flex items-center justify-between"
+              >
+                <div>
+                  <h3 class="font-semibold text-gray-900">
+                    Manajemen Produk Frozen Food
+                  </h3>
+                  <p class="text-sm text-gray-500">
+                    Kelola master data produk, kategori, dan harga
+                  </p>
+                </div>
+                <div class="flex gap-3">
+                  <button
+                    onclick="bulkUpdatePrices()"
+                    class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg hover:bg-purple-200 transition text-sm font-medium"
+                  >
+                    Bulk Update Harga
+                  </button>
+                  <button
+                    onclick="showAddProduct()"
+                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-medium flex items-center gap-2"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 4v16m8-8H4"
+                      ></path>
+                    </svg>
+                    Tambah Produk
+                  </button>
+                </div>
+              </div>
+              <div class="p-6">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm">
+                    <thead class="bg-gray-50 text-gray-600">
+                      <tr>
+                        <th class="text-left py-3 px-4 font-medium">SKU</th>
+                        <th class="text-left py-3 px-4 font-medium">
+                          Nama Produk
+                        </th>
+                        <th class="text-left py-3 px-4 font-medium">
+                          Kategori
+                        </th>
+                        <th class="text-left py-3 px-4 font-medium">
+                          Harga Beli
+                        </th>
+                        <th class="text-left py-3 px-4 font-medium">
+                          Harga Jual
+                        </th>
+                        <th class="text-left py-3 px-4 font-medium">Stok</th>
+                        <th class="text-left py-3 px-4 font-medium">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody
+                      id="productTable"
+                      class="divide-y divide-gray-100"
+                    ></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Audit Trail -->
+            <div
+              class="bg-white rounded-xl shadow-sm border border-gray-100 mt-6"
+            >
+              <div class="p-6 border-b border-gray-200">
+                <h3 class="font-semibold text-gray-900">
+                  Audit Trail - Perubahan Harga
+                </h3>
+              </div>
+              <div class="p-6">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm">
+                    <thead class="bg-gray-50 text-gray-600">
+                      <tr>
+                        <th class="text-left py-3 px-4 font-medium">Waktu</th>
+                        <th class="text-left py-3 px-4 font-medium">Admin</th>
+                        <th class="text-left py-3 px-4 font-medium">Produk</th>
+                        <th class="text-left py-3 px-4 font-medium">
+                          Harga Lama
+                        </th>
+                        <th class="text-left py-3 px-4 font-medium">
+                          Harga Baru
+                        </th>
+                        <th class="text-left py-3 px-4 font-medium">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody
+                      id="auditTable"
+                      class="divide-y divide-gray-100"
+                    ></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto-Sync Page -->
+          <div id="page-sync" class="page-content hidden fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- Sync Status -->
+              <div class="lg:col-span-1">
+                <div
+                  class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6"
+                >
+                  <h3 class="font-semibold text-gray-900 mb-4">
+                    Status Sinkronisasi
+                  </h3>
+                  <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm text-gray-600">Status Koneksi</span>
+                      <span
+                        id="syncConnectionStatus"
+                        class="text-sm font-medium text-green-600"
+                        >● Online</span
+                      >
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm text-gray-600">Antrian Pending</span>
+                      <span
+                        id="syncPendingCount"
+                        class="text-sm font-bold text-yellow-600"
+                        >0</span
+                      >
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm text-gray-600"
+                        >Terkirim Hari Ini</span
+                      >
+                      <span
+                        id="syncSentCount"
+                        class="text-sm font-bold text-green-600"
+                        >0</span
+                      >
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm text-gray-600">Terakhir Sync</span>
+                      <span
+                        id="syncLastTime"
+                        class="text-sm font-medium text-gray-900"
+                        >-</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
+                >
+                  <h3 class="font-semibold text-gray-900 mb-4">
+                    Konfigurasi Auto-Sync
+                  </h3>
+                  <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm text-gray-600">Auto-Sync Aktif</span>
+                      <label
+                        class="relative inline-flex items-center cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          id="autoSyncToggle"
+                          class="sr-only peer"
+                          checked
+                        />
+                        <div
+                          class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"
+                        ></div>
+                      </label>
+                    </div>
+                    <div>
+                      <label class="text-sm text-gray-600 block mb-1"
+                        >Interval Ping (detik)</label
+                      >
+                      <input
+                        type="number"
+                        value="5"
+                        min="1"
+                        max="60"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label class="text-sm text-gray-600 block mb-1"
+                        >Max Retry</label
+                      >
+                      <input
+                        type="number"
+                        value="3"
+                        min="1"
+                        max="10"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sync Log -->
+              <div class="lg:col-span-2">
+                <div
+                  class="bg-white rounded-xl shadow-sm border border-gray-100"
+                >
+                  <div
+                    class="p-6 border-b border-gray-200 flex items-center justify-between"
+                  >
+                    <h3 class="font-semibold text-gray-900">
+                      Log Sinkronisasi
+                    </h3>
+                    <button
+                      onclick="clearSyncLog()"
+                      class="text-sm text-red-500 hover:text-red-600"
+                    >
+                      Clear Log
+                    </button>
+                  </div>
+                  <div
+                    id="syncLog"
+                    class="p-4 space-y-2 max-h-96 overflow-y-auto"
+                  >
+                    <div class="text-center py-8 text-gray-400 text-sm">
+                      Belum ada aktivitas sinkronisasi
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mekari Jurnal Page -->
+          <div id="page-jurnal" class="page-content hidden fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <!-- Integration Status -->
+              <div class="lg:col-span-1">
+                <div
+                  class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6"
+                >
+                  <div class="flex items-center gap-3 mb-4">
+                    <div
+                      class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center"
+                    >
+                      <svg
+                        class="w-6 h-6 text-green-600"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M13 10V3L4 14h7v7l9-11h-7z"
+                        ></path>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 class="font-semibold text-gray-900">Mekari Jurnal</h3>
+                      <p class="text-xs text-green-600 font-medium">
+                        Terhubung
+                      </p>
+                    </div>
+                  </div>
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between text-sm">
+                      <span class="text-gray-600">API Key</span>
+                      <span
+                        class="font-mono text-xs bg-gray-100 px-2 py-1 rounded"
+                        >sk_live_***...7x9k</span
+                      >
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                      <span class="text-gray-600">Webhook URL</span>
+                      <span
+                        class="font-mono text-xs bg-gray-100 px-2 py-1 rounded"
+                        >/api/webhook/jurnal</span
+                      >
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                      <span class="text-gray-600">Entri Terkirim</span>
+                      <span class="font-bold text-gray-900" id="jurnalSentCount"
+                        >0</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="bg-white rounded-xl p-6 shadow-sm border border-gray-100"
+                >
+                  <h3 class="font-semibold text-gray-900 mb-4">Mapping Akun</h3>
+                  <div class="space-y-3">
+                    <div class="bg-gray-50 rounded-lg p-3">
+                      <p class="text-xs text-gray-500">Pendapatan Penjualan</p>
+                      <p class="text-sm font-medium">4000 - Pendapatan Usaha</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                      <p class="text-xs text-gray-500">HPP</p>
+                      <p class="text-sm font-medium">
+                        5000 - Harga Pokok Penjualan
+                      </p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                      <p class="text-xs text-gray-500">Kas</p>
+                      <p class="text-sm font-medium">1000 - Kas & Bank</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-3">
+                      <p class="text-xs text-gray-500">Piutang (Transfer)</p>
+                      <p class="text-sm font-medium">1100 - Piutang Usaha</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Journal Entries -->
+              <div class="lg:col-span-2">
+                <div
+                  class="bg-white rounded-xl shadow-sm border border-gray-100"
+                >
+                  <div class="p-6 border-b border-gray-200">
+                    <h3 class="font-semibold text-gray-900">
+                      Entri Jurnal Terbaru
+                    </h3>
+                  </div>
+                  <div
+                    id="jurnalEntries"
+                    class="p-4 space-y-3 max-h-[600px] overflow-y-auto"
+                  >
+                    <div class="text-center py-8 text-gray-400 text-sm">
+                      Belum ada entri jurnal
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reports Page -->
+          <div id="page-reports" class="page-content hidden fade-in">
+            <!-- Filters -->
+            <div
+              class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-6"
+            >
+              <div class="flex flex-wrap gap-4 items-end">
+                <div>
+                  <label class="text-sm text-gray-600 block mb-1">Cabang</label>
+                  <select
+                    id="reportBranch"
+                    class="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  >
+                    <option value="all">Semua Cabang</option>
+                    <option value="A">Cabang A</option>
+                    <option value="B">Cabang B</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-sm text-gray-600 block mb-1"
+                    >Tanggal Mulai</label
+                  >
+                  <input
+                    type="date"
+                    id="reportStartDate"
+                    class="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label class="text-sm text-gray-600 block mb-1"
+                    >Tanggal Akhir</label
+                  >
+                  <input
+                    type="date"
+                    id="reportEndDate"
+                    class="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label class="text-sm text-gray-600 block mb-1"
+                    >Metode Bayar</label
+                  >
+                  <select
+                    id="reportPayment"
+                    class="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  >
+                    <option value="all">Semua</option>
+                    <option value="cash">Tunai</option>
+                    <option value="qris">QRIS</option>
+                    <option value="transfer">Transfer</option>
+                  </select>
+                </div>
+                <button
+                  onclick="generateReport()"
+                  class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-medium"
+                >
+                  Generate Laporan
+                </button>
+              </div>
+            </div>
+
+            <!-- P&L Report -->
+            <div
+              class="bg-white rounded-xl shadow-sm border border-gray-100 mb-6"
+            >
+              <div
+                class="p-6 border-b border-gray-200 flex items-center justify-between"
+              >
+                <h3 class="font-semibold text-gray-900">Laporan Laba/Rugi</h3>
+                <div class="flex gap-2">
+                  <button
+                    onclick="downloadReport('pdf')"
+                    class="px-4 py-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition text-sm font-medium flex items-center gap-2"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      ></path>
+                    </svg>
+                    PDF
+                  </button>
+                  <button
+                    onclick="downloadReport('excel')"
+                    class="px-4 py-2 bg-green-100 text-green-600 rounded-lg hover:bg-green-200 transition text-sm font-medium flex items-center gap-2"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      ></path>
+                    </svg>
+                    Excel
+                  </button>
+                </div>
+              </div>
+              <div id="plReport" class="p-6">
+                <div class="space-y-4">
+                  <div class="border-b border-gray-200 pb-3">
+                    <h4 class="font-semibold text-gray-900 mb-2">Pendapatan</h4>
+                    <div class="flex justify-between text-sm py-1">
+                      <span class="text-gray-600">Penjualan Tunai</span>
+                      <span class="font-medium">Rp 2.100.000</span>
+                    </div>
+                    <div class="flex justify-between text-sm py-1">
+                      <span class="text-gray-600">Penjualan QRIS</span>
+                      <span class="font-medium">Rp 2.400.000</span>
+                    </div>
+                    <div class="flex justify-between text-sm py-1">
+                      <span class="text-gray-600">Penjualan Transfer</span>
+                      <span class="font-medium">Rp 1.350.000</span>
+                    </div>
+                    <div
+                      class="flex justify-between text-sm py-1 font-bold border-t border-gray-200 pt-2 mt-1"
+                    >
+                      <span>Total Pendapatan</span>
+                      <span class="text-green-600">Rp 5.850.000</span>
+                    </div>
+                  </div>
+                  <div class="border-b border-gray-200 pb-3">
+                    <h4 class="font-semibold text-gray-900 mb-2">
+                      Harga Pokok Penjualan (HPP)
+                    </h4>
+                    <div class="flex justify-between text-sm py-1">
+                      <span class="text-gray-600">Total HPP</span>
+                      <span class="font-medium text-red-600"
+                        >- Rp 4.190.000</span
+                      >
+                    </div>
+                  </div>
+                  <div class="bg-green-50 rounded-lg p-4">
+                    <div class="flex justify-between text-lg font-bold">
+                      <span>Laba Kotor</span>
+                      <span class="text-green-700">Rp 1.660.000</span>
+                    </div>
+                    <div
+                      class="flex justify-between text-sm text-green-600 mt-1"
+                    >
+                      <span>Margin</span>
+                      <span>28.4%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transaction Detail -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+              <div class="p-6 border-b border-gray-200">
+                <h3 class="font-semibold text-gray-900">Detail Transaksi</h3>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="bg-gray-50 text-gray-600">
+                    <tr>
+                      <th class="text-left py-3 px-4 font-medium">
+                        No. Transaksi
+                      </th>
+                      <th class="text-left py-3 px-4 font-medium">Tanggal</th>
+                      <th class="text-left py-3 px-4 font-medium">Cabang</th>
+                      <th class="text-left py-3 px-4 font-medium">Kasir</th>
+                      <th class="text-left py-3 px-4 font-medium">Metode</th>
+                      <th class="text-right py-3 px-4 font-medium">Total</th>
+                      <th class="text-left py-3 px-4 font-medium">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="transactionTable"
+                    class="divide-y divide-gray-100"
+                  ></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div
+      id="checkoutModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 fade-in">
+        <div class="p-6 border-b border-gray-200">
+          <h3 class="text-lg font-bold text-gray-900">Checkout</h3>
+        </div>
+        <div class="p-6">
+          <div class="text-center mb-6">
+            <p class="text-sm text-gray-500">Total Pembayaran</p>
+            <p class="text-4xl font-bold text-blue-600" id="checkoutTotal">
+              Rp 0
+            </p>
+          </div>
+          <div class="mb-6">
+            <label class="text-sm font-medium text-gray-700 mb-2 block"
+              >Metode Pembayaran</label
+            >
+            <div class="grid grid-cols-3 gap-3">
+              <button
+                onclick="selectPayment('cash')"
+                id="payCash"
+                class="payment-method p-4 border-2 border-gray-200 rounded-xl text-center hover:border-blue-500 transition"
+              >
+                <svg
+                  class="w-6 h-6 mx-auto mb-1 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
+                  ></path>
+                </svg>
+                <span class="text-sm font-medium">Tunai</span>
+              </button>
+              <button
+                onclick="selectPayment('qris')"
+                id="payQris"
+                class="payment-method p-4 border-2 border-gray-200 rounded-xl text-center hover:border-blue-500 transition"
+              >
+                <svg
+                  class="w-6 h-6 mx-auto mb-1 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"
+                  ></path>
+                </svg>
+                <span class="text-sm font-medium">QRIS</span>
+              </button>
+              <button
+                onclick="selectPayment('transfer')"
+                id="payTransfer"
+                class="payment-method p-4 border-2 border-gray-200 rounded-xl text-center hover:border-blue-500 transition"
+              >
+                <svg
+                  class="w-6 h-6 mx-auto mb-1 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+                  ></path>
+                </svg>
+                <span class="text-sm font-medium">Transfer</span>
+              </button>
+            </div>
+          </div>
+          <div id="cashPaymentSection" class="hidden mb-6">
+            <label class="text-sm font-medium text-gray-700 mb-2 block"
+              >Jumlah Bayar</label
+            >
+            <input
+              type="number"
+              id="cashAmount"
+              placeholder="Masukkan jumlah"
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg text-lg font-bold focus:ring-2 focus:ring-blue-500 outline-none"
+              oninput="calculateChange()"
+            />
+            <div
+              id="changeSection"
+              class="hidden mt-3 p-3 bg-green-50 rounded-lg"
+            >
+              <p class="text-sm text-green-600">Kembalian:</p>
+              <p class="text-xl font-bold text-green-700" id="changeAmount">
+                Rp 0
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="p-6 border-t border-gray-200 flex gap-3">
+          <button
+            onclick="closeCheckout()"
+            class="flex-1 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+          >
+            Batal
+          </button>
+          <button
+            onclick="processPayment()"
+            id="processPayBtn"
+            class="flex-1 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled
+          >
+            Proses Pembayaran
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div
+      id="productModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 fade-in">
+        <div
+          class="p-6 border-b border-gray-200 flex items-center justify-between"
+        >
+          <h3 class="text-lg font-bold text-gray-900" id="productModalTitle">
+            Tambah Produk
+          </h3>
+          <button
+            onclick="closeProductModal()"
+            class="text-gray-400 hover:text-gray-600"
+          >
+            <svg
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div class="p-6 space-y-4">
+          <input type="hidden" id="editProductId" />
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-sm font-medium text-gray-700 mb-1 block"
+                >SKU</label
+              >
+              <input
+                type="text"
+                id="prodSku"
+                placeholder="SKU-001"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+            <div>
+              <label class="text-sm font-medium text-gray-700 mb-1 block"
+                >Barcode</label
+              >
+              <input
+                type="text"
+                id="prodBarcode"
+                placeholder="8901234567890"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 mb-1 block"
+              >Nama Produk</label
+            >
+            <input
+              type="text"
+              id="prodName"
+              placeholder="Nama produk"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+            />
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 mb-1 block"
+              >Kategori</label
+            >
+            <select
+              id="prodCategory"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+            >
+              <option value="nugget">Nugget</option>
+              <option value="sosis">Sosis</option>
+              <option value="tempura">Tempura</option>
+              <option value="daging">Daging</option>
+              <option value="kentang">Kentang</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-sm font-medium text-gray-700 mb-1 block"
+                >Harga Beli</label
+              >
+              <input
+                type="number"
+                id="prodCost"
+                placeholder="0"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+            <div>
+              <label class="text-sm font-medium text-gray-700 mb-1 block"
+                >Harga Jual</label
+              >
+              <input
+                type="number"
+                id="prodPrice"
+                placeholder="0"
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 mb-1 block"
+              >Stok</label
+            >
+            <input
+              type="number"
+              id="prodStock"
+              placeholder="0"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+            />
+          </div>
+        </div>
+        <div class="p-6 border-t border-gray-200 flex gap-3">
+          <button
+            onclick="closeProductModal()"
+            class="flex-1 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+          >
+            Batal
+          </button>
+          <button
+            onclick="saveProduct()"
+            class="flex-1 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
+          >
+            Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bulk Update Modal -->
+    <div
+      id="bulkModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 fade-in">
+        <div class="p-6 border-b border-gray-200">
+          <h3 class="text-lg font-bold text-gray-900">Bulk Update Harga</h3>
+        </div>
+        <div class="p-6 space-y-4">
+          <div>
+            <label class="text-sm font-medium text-gray-700 mb-1 block"
+              >Kategori</label
+            >
+            <select
+              id="bulkCategory"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+            >
+              <option value="all">Semua Kategori</option>
+              <option value="nugget">Nugget</option>
+              <option value="sosis">Sosis</option>
+              <option value="tempura">Tempura</option>
+              <option value="daging">Daging</option>
+              <option value="kentang">Kentang</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700 mb-1 block"
+              >Persentase Kenaikan (%)</label
+            >
+            <input
+              type="number"
+              id="bulkPercent"
+              value="5"
+              min="0"
+              max="100"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+            />
+          </div>
+          <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+            <p class="text-xs text-yellow-700">
+              ⚠️ Perubahan akan tercatat di audit trail dan otomatis ter-push ke
+              seluruh POS cabang dalam ≤60 detik.
+            </p>
+          </div>
+        </div>
+        <div class="p-6 border-t border-gray-200 flex gap-3">
+          <button
+            onclick="closeBulkModal()"
+            class="flex-1 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+          >
+            Batal
+          </button>
+          <button
+            onclick="applyBulkUpdate()"
+            class="flex-1 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition font-medium"
+          >
+            Terapkan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div
+      id="receiptModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 fade-in">
+        <div class="p-6 border-b border-gray-200">
+          <div
+            class="flex items-center justify-center gap-2 text-green-600 mb-2"
+          >
+            <svg
+              class="w-8 h-8"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              ></path>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 text-center">
+            Transaksi Berhasil!
+          </h3>
+        </div>
+        <div class="p-6">
+          <div
+            id="receiptContent"
+            class="receipt bg-gray-50 rounded-lg p-4 text-sm space-y-2"
+          ></div>
+        </div>
+        <div class="p-6 border-t border-gray-200 flex gap-3">
+          <button
+            onclick="closeReceipt()"
+            class="flex-1 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+          >
+            Tutup
+          </button>
+          <button
+            onclick="printReceipt()"
+            class="flex-1 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium flex items-center justify-center gap-2"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+              ></path>
+            </svg>
+            Cetak Struk
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
